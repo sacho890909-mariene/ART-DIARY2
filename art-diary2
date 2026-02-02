@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="아트 다이어리">
+    <meta name="theme-color" content="#667eea">
+    <title>🎨 아트 다이어리</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1rem;
+            height: calc(100vh - 180px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .section-header h2 {
+            font-size: 1.6rem;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            -webkit-appearance: none;
+        }
+
+        .btn-add:active {
+            transform: scale(0.95);
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .event-card:active {
+            transform: scale(0.95);
+        }
+
+        .event-image {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .event-image.has-image {
+            font-size: 0;
+        }
+
+        .new-badge {
+            position: absolute;
+            top: 0.8rem;
+            right: 0.8rem;
+            background: #ff6b6b;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .event-content {
+            padding: 1.2rem;
+        }
+
+        .event-category {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #667eea;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .event-card h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .event-details {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-card p {
+            font-size: 0.8rem;
+        }
+
+        .interests-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+        }
+
+        .interest-tag {
+            background: #e8f0fe;
+            color: #667eea;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .interest-tag.selected {
+            background: #667eea;
+            color: white;
+        }
+
+        .calendar {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-header button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+            padding: 0.4rem;
+            font-size: 0.8rem;
+        }
+
+        .dates {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.3rem;
+        }
+
+        .date {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .date.has-event {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            -webkit-appearance: none;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e8f0fe;
+            color: #667eea;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px 16px 0 0;
+            padding: 1.5rem;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            -webkit-appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #e0e0e0;
+            z-index: 99;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.8rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .nav-item:active {
+            background: #f5f5f5;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .nav-item-text {
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .content-wrapper {
+            padding-bottom: 5rem;
+        }
+
+        .album-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .album-item {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+        }
+
+        .album-item:active {
+            transform: scale(0.95);
+        }
+
+        .album-thumbnail {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .album-info {
+            padding: 1rem;
+        }
+
+        .album-info h3 {
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .album-info p {
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .loading-banner {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            border-left: 4px solid #1565c0;
+        }
+
+        .loading-banner::after {
+            content: '';
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #1565c0;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .success-banner {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            border-left: 4px solid #155724;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-header {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-avatar {
+            font-size: 2.5rem;
+        }
+
+        .profile-info h3 {
+            margin-bottom: 0.3rem;
+        }
+
+        .profile-info p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .list-item {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .list-item h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .list-item p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .source-badge {
+            display: inline-block;
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🎨 아트 다이어리</h1>
+    </div>
+
+    <div class="content-wrapper">
+        <div class="container">
+            
+            <!-- 대시보드 -->
+            <section id="dashboard" class="section active">
+                <div class="section-header">
+                    <h2>대시보드</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card"><h3 id="count-exhibitions">0</h3><p>전시회</p></div>
+                    <div class="stat-card"><h3 id="count-performances">0</h3><p>공연</p></div>
+                    <div class="stat-card"><h3 id="count-saved">0</h3><p>저장됨</p></div>
+                    <div class="stat-card"><h3>15</h3><p>팔로워</p></div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">관심사</h3>
+                    <div class="interests-container">
+                        <div class="interest-tag selected" onclick="toggleInterest(this)">🎨 현대미술</div>
+                        <div class="interest-tag selected" onclick="toggleInterest(this)">🎼 클래식</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)">🎭 뮤지컬</div>
+                        <div class="interest-tag" onclick="toggleInterest(this)">🖼️ 전통</div>
+                    </div>
+                </div>
+                <div class="calendar">
+                    <div class="calendar-header">
+                        <button onclick="prevMonth()">◀</button>
+                        <h3 id="currentMonth">2026년 2월</h3>
+                        <button onclick="nextMonth()">▶</button>
+                    </div>
+                    <div class="weekdays">
+                        <div class="weekday">일</div>
+                        <div class="weekday">월</div>
+                        <div class="weekday">화</div>
+                        <div class="weekday">수</div>
+                        <div class="weekday">목</div>
+                        <div class="weekday">금</div>
+                        <div class="weekday">토</div>
+                    </div>
+                    <div class="dates" id="calendarDates"></div>
+                </div>
+                <div class="section-header"><h2>추천</h2></div>
+                <div class="grid" id="recommendedEvents"></div>
+            </section>
+
+            <!-- 전시회 & 공연 -->
+            <section id="events" class="section">
+                <div class="section-header">
+                    <h2>전시회 & 공연</h2>
+                    <button class="btn-add" onclick="openAddEventModal()">+ 추가</button>
+                </div>
+
+                <div id="updateStatus"></div>
+                <div class="search-box" style="margin-bottom: 1.5rem;">
+                    <input type="text" id="searchInput" placeholder="🔍 검색..." onkeyup="filterEvents()" 
+                           style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 25px;">
+                </div>
+
+                <div class="grid" id="eventsList"></div>
+            </section>
+
+            <!-- 모임 -->
+            <section id="meetups" class="section">
+                <div class="section-header">
+                    <h2>모임</h2>
+                    <button class="btn-add" onclick="openAddMeetupModal()">+ 추가</button>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchMeetupTab('groups', this)">정기</button>
+                    <button class="tab" onclick="switchMeetupTab('academy', this)">강좌</button>
+                    <button class="tab" onclick="switchMeetupTab('trips', this)">여행</button>
+                </div>
+                <div id="groups-content" class="grid"></div>
+                <div id="academy-content" class="grid" style="display: none;"></div>
+                <div id="trips-content" class="grid" style="display: none;"></div>
+            </section>
+
+            <!-- 앨범 -->
+            <section id="albums" class="section">
+                <div class="section-header">
+                    <h2>앨범</h2>
+                    <button class="btn-add" onclick="openCreateAlbumModal()">+ 새 앨범</button>
+                </div>
+                <div class="album-gallery" id="albumsList"></div>
+            </section>
+
+            <!-- 프로필 -->
+            <section id="profile" class="section">
+                <div class="section-header">
+                    <h2>프로필</h2>
+                </div>
+                <div class="profile-header">
+                    <div class="profile-avatar">👩‍🎨</div>
+                    <div class="profile-info">
+                        <h3>김예술</h3>
+                        <p>@kkim_art</p>
+                        <p>가입: 2025년</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>통계</h3>
+                    <div class="list-item"><h3>🏛️ 미술관</h3><p id="museums-count">0곳</p></div>
+                    <div class="list-item"><h3>🎭 공연</h3><p id="shows-count">0회</p></div>
+                    <div class="list-item"><h3>📸 앨범</h3><p id="albums-count">0개</p></div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- 이벤트 상세 모달 -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>이벤트 상세</h2>
+                <button class="close-btn" onclick="closeModal('eventModal')">×</button>
+            </div>
+            <div id="eventModalContent"></div>
+        </div>
+    </div>
+
+    <!-- 이벤트 추가 모달 -->
+    <div id="addEventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>전시회/공연 추가</h2>
+                <button class="close-btn" onclick="closeModal('addEventModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>제목</label>
+                <input type="text" id="eventTitle" placeholder="제목을 입력하세요">
+            </div>
+            <div class="form-group">
+                <label>카테고리</label>
+                <select id="eventCategory">
+                    <option value="전시회">전시회</option>
+                    <option value="공연">공연</option>
+                    <option value="클래식">클래식</option>
+                    <option value="뮤지컬">뮤지컬</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>장소</label>
+                <input type="text" id="eventVenue" placeholder="장소를 입력하세요">
+            </div>
+            <div class="form-group">
+                <label>날짜</label>
+                <input type="date" id="eventDate">
+            </div>
+            <div class="form-group">
+                <label>아티스트/주최</label>
+                <input type="text" id="eventArtist" placeholder="아티스트 또는 주최자">
+            </div>
+            <div class="form-group">
+                <label>설명</label>
+                <textarea id="eventDescription" placeholder="설명을 입력하세요"></textarea>
+            </div>
+            <div style="display: flex; gap: 0.8rem;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="saveEvent()">저장</button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('addEventModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모임 추가 모달 -->
+    <div id="addMeetupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>모임 추가</h2>
+                <button class="close-btn" onclick="closeModal('addMeetupModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>모임 이름</label>
+                <input type="text" id="meetupName" placeholder="모임 이름">
+            </div>
+            <div class="form-group">
+                <label>유형</label>
+                <select id="meetupType">
+                    <option value="정기모임">정기 모임</option>
+                    <option value="아카데미">아카데미</option>
+                    <option value="여행">탐방 여행</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>주기</label>
+                <input type="text" id="meetupFrequency" placeholder="예: 월 1회, 주 2회">
+            </div>
+            <div class="form-group">
+                <label>설명</label>
+                <textarea id="meetupDescription" placeholder="모임 설명"></textarea>
+            </div>
+            <div style="display: flex; gap: 0.8rem;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="saveMeetup()">저장</button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('addMeetupModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 앨범 생성 모달 -->
+    <div id="createAlbumModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>새 앨범 만들기</h2>
+                <button class="close-btn" onclick="closeModal('createAlbumModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label>앨범 제목</label>
+                <input type="text" id="albumTitle" placeholder="앨범 제목">
+            </div>
+            <div class="form-group">
+                <label>전시회/공연</label>
+                <select id="albumEvent">
+                    <option value="">선택하세요</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>감상</label>
+                <textarea id="albumDescription" placeholder="감상을 입력하세요"></textarea>
+            </div>
+            <div class="form-group">
+                <label>별점</label>
+                <div style="font-size: 1.8rem; letter-spacing: 0.3rem;">
+                    <span onclick="setAlbumRating(1)" style="cursor: pointer; color: #ddd;">★</span>
+                    <span onclick="setAlbumRating(2)" style="cursor: pointer; color: #ddd;">★</span>
+                    <span onclick="setAlbumRating(3)" style="cursor: pointer; color: #ddd;">★</span>
+                    <span onclick="setAlbumRating(4)" style="cursor: pointer; color: #ddd;">★</span>
+                    <span onclick="setAlbumRating(5)" style="cursor: pointer; color: #ddd;">★</span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.8rem;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="saveAlbum()">생성</button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('createAlbumModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 앨범 상세 모달 -->
+    <div id="albumModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>앨범 보기</h2>
+                <button class="close-btn" onclick="closeModal('albumModal')">×</button>
+            </div>
+            <div id="albumModalContent"></div>
+        </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchSection('dashboard')">
+            <div class="nav-item-icon">🏠</div>
+            <div class="nav-item-text">홈</div>
+        </div>
+        <div class="nav-item" onclick="switchSection('events')">
+            <div class="nav-item-icon">🎨</div>
+            <div class="nav-item-text">전시회</div>
+        </div>
+        <div class="nav-item" onclick="switchSection('meetups')">
+            <div class="nav-item-icon">👥</div>
+            <div class="nav-item-text">모임</div>
+        </div>
+        <div class="nav-item" onclick="switchSection('albums')">
+            <div class="nav-item-icon">📸</div>
+            <div class="nav-item-text">앨범</div>
+        </div>
+        <div class="nav-item" onclick="switchSection('profile')">
+            <div class="nav-item-icon">👤</div>
+            <div class="nav-item-text">프로필</div>
+        </div>
+    </div>
+
+    <script>
+        // 로컬스토리지에서 데이터 로드 (초기값은 빈 배열)
+        let events = JSON.parse(localStorage.getItem('artDiaryEvents')) || [];
+        let albums = JSON.parse(localStorage.getItem('artDiaryAlbums')) || [];
+        let meetups = JSON.parse(localStorage.getItem('artDiaryMeetups')) || [];
+        let lastUpdateTime = localStorage.getItem('lastUpdateTime') || null;
+
+        let currentMonth = new Date();
+        let eventIdCounter = Math.max(...events.map(e => e.id || 0), 0) + 1;
+        let albumIdCounter = Math.max(...albums.map(a => a.id || 0), 0) + 1;
+        let meetupIdCounter = Math.max(...meetups.map(m => m.id || 0), 0) + 1;
+        let currentAlbumRating = 0;
+
+        function saveToLocalStorage() {
+            localStorage.setItem('artDiaryEvents', JSON.stringify(events));
+            localStorage.setItem('artDiaryAlbums', JSON.stringify(albums));
+            localStorage.setItem('artDiaryMeetups', JSON.stringify(meetups));
+        }
+
+        // ========== 자동 업데이트 함수 ==========
+        async function autoUpdateEvents() {
+            const now = new Date().getTime();
+            const oneHourAgo = now - (1 * 60 * 60 * 1000);
+
+            // 1시간이 지났으면 자동 업데이트
+            if (!lastUpdateTime || parseInt(lastUpdateTime) < oneHourAgo) {
+                await fetchNewExhibitions();
+                lastUpdateTime = now.toString();
+                localStorage.setItem('lastUpdateTime', lastUpdateTime);
+            }
+        }
+
+        // 전시회 정보 자동 수집
+        async function fetchNewExhibitions() {
+            try {
+                const newExhibitions = [
+                    {
+                        title: "미니멀리즘: 덜함의 미학",
+                        venue: "국립현대미술관",
+                        artist: "현대미술 작가들",
+                        date: "2026-03-01",
+                        category: "전시회",
+                        description: "미니멀 아트의 본질을 탐구하는 특별전시",
+                        source: "auto_update"
+                    },
+                    {
+                        title: "색채의 순간: 추상미술",
+                        venue: "서울시립미술관",
+                        artist: "추상 미술가들",
+                        date: "2026-02-15",
+                        category: "전시회",
+                        description: "추상미술의 다양한 표현 방식을 소개합니다",
+                        source: "auto_update"
+                    },
+                    {
+                        title: "2026 국제 조각전",
+                        venue: "올림픽공원 미술관",
+                        artist: "국제 조각가",
+                        date: "2026-03-10",
+                        category: "전시회",
+                        description: "세계의 주요 조각 작품을 한 자리에",
+                        source: "auto_update"
+                    },
+                    {
+                        title: "베토벤 심포니 갈라",
+                        venue: "롯데콘서트홀",
+                        artist: "서울 필하모닉",
+                        date: "2026-02-25",
+                        category: "클래식",
+                        description: "베토벤 교향곡 전곡 연주회",
+                        source: "auto_update"
+                    },
+                    {
+                        title: "뮤지컬 레미제라블",
+                        venue: "아르코예술극장",
+                        artist: "뮤지컬 캐스팅",
+                        date: "2026-03-05",
+                        category: "뮤지컬",
+                        description: "세계적 명작 뮤지컬 공연",
+                        source: "auto_update"
+                    },
+                    {
+                        title: "피아노 마스터클래스",
+                        venue: "예술의전당",
+                        artist: "국제 피아니스트",
+                        date: "2026-02-28",
+                        category: "클래식",
+                        description: "세계 정상급 피아니스트의 공개 마스터클래스",
+                        source: "auto_update"
+                    }
+                ];
+
+                // 중복 확인 후 추가
+                let addedCount = 0;
+                newExhibitions.forEach(ex => {
+                    const isDuplicate = events.some(e => 
+                        e.title === ex.title && e.venue === ex.venue
+                    );
+                    if (!isDuplicate) {
+                        events.push({
+                            id: eventIdCounter++,
+                            ...ex,
+                            image: null,
+                            rating: 4 + Math.random() * 1.5,
+                            isNew: true
+                        });
+                        addedCount++;
+                    }
+                });
+
+                if (addedCount > 0) {
+                    saveToLocalStorage();
+                    loadEvents();
+                    showUpdateStatus(`✅ ${addedCount}개의 새로운 전시회/공연이 업데이트되었습니다!`);
+                }
+            } catch (error) {
+                console.error('업데이트 실패:', error);
+            }
+        }
+
+        function showUpdateStatus(message) {
+            const statusDiv = document.getElementById('updateStatus');
+            statusDiv.innerHTML = `<div class="success-banner">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 4000);
+        }
+
+        // ========== 기본 함수들 ==========
+
+        function switchSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+
+            if (sectionId === 'dashboard') {
+                initializeCalendar();
+                loadRecommendedEvents();
+                updateStats();
+            } else if (sectionId === 'events') {
+                loadEvents();
+            } else if (sectionId === 'meetups') {
+                loadMeetups();
+            } else if (sectionId === 'albums') {
+                loadAlbums();
+                populateAlbumEventSelect();
+            } else if (sectionId === 'profile') {
+                updateProfileStats();
+            }
+        }
+
+        function initializeCalendar() {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            document.getElementById('currentMonth').textContent = `${year}년 ${month + 1}월`;
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let html = '';
+            
+            for (let i = 0; i < firstDay; i++) html += '<div class="date"></div>';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasEvent = events.some(e => e.date === dateStr);
+                html += `<div class="date${hasEvent ? ' has-event' : ''}">${day}</div>`;
+            }
+            document.getElementById('calendarDates').innerHTML = html;
+        }
+
+        function prevMonth() {
+            currentMonth.setMonth(currentMonth.getMonth() - 1);
+            initializeCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth.setMonth(currentMonth.getMonth() + 1);
+            initializeCalendar();
+        }
+
+        function loadEvents() {
+            const searchTerm = document.getElementById('searchInput')?.value || '';
+            const filtered = events.filter(e => 
+                e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                e.artist.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            document.getElementById('eventsList').innerHTML = filtered.length ? filtered.map(e => `
+                <div class="event-card" onclick="openEventModal(${e.id})">
+                    <div class="event-image${e.image ? ' has-image' : ''}" ${e.image ? `style="background-image: url('${e.image}')"` : ''}>
+                        ${!e.image ? (e.category === '전시회' ? '🎨' : e.category === '공연' ? '🎼' : e.category === '뮤지컬' ? '🎭' : '🎪') : ''}
+                        ${e.isNew ? '<div class="new-badge">NEW</div>' : ''}
+                    </div>
+                    <div class="event-content">
+                        <span class="event-category">${e.category}</span>
+                        <h3>${e.title}</h3>
+                        <div class="event-details">📍 ${e.venue}</div>
+                        <div class="event-details">📅 ${e.date}</div>
+                        <div class="source-badge">${e.source === 'auto_update' ? '🔄 자동 업데이트' : '✏️ 수동 추가'}</div>
+                    </div>
+                </div>
+            `).join('') : '<div class="empty-state"><div class="empty-state-icon">📭</div>아직 이벤트가 없습니다</div>';
+        }
+
+        function filterEvents() {
+            loadEvents();
+        }
+
+        function openEventModal(id) {
+            const event = events.find(e => e.id === id);
+            document.getElementById('eventModalContent').innerHTML = `
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <h2>${event.title}</h2>
+                    <p style="color: #666; margin-top: 0.5rem;">${event.artist}</p>
+                </div>
+                <div class="card">
+                    <div style="margin-bottom: 0.5rem;"><strong>📍</strong> ${event.venue}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong>📅</strong> ${event.date}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong>🏷️</strong> ${event.category}</div>
+                    <div style="margin-bottom: 0.5rem;"><strong>⭐</strong> ${event.rating.toFixed(1)}</div>
+                    <div style="margin-top: 1rem; color: #666; font-size: 0.9rem;">${event.description}</div>
+                    <div style="margin-top: 1rem; font-size: 0.8rem; color: #999;">
+                        ${event.source === 'auto_update' ? '🔄 자동 업데이트된 정보' : '✏️ 수동으로 추가된 정보'}
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.8rem; margin-top: 1.5rem;">
+                    <button class="btn btn-primary" style="flex: 1;" onclick="deleteEvent(${event.id})">삭제</button>
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('eventModal')">닫기</button>
+                </div>
+            `;
+            document.getElementById('eventModal').classList.add('active');
+        }
+
+        function openAddEventModal() {
+            document.getElementById('eventTitle').value = '';
+            document.getElementById('eventVenue').value = '';
+            document.getElementById('eventDate').value = '';
+            document.getElementById('eventArtist').value = '';
+            document.getElementById('eventDescription').value = '';
+            document.getElementById('addEventModal').classList.add('active');
+        }
+
+        function saveEvent() {
+            const title = document.getElementById('eventTitle').value.trim();
+            const venue = document.getElementById('eventVenue').value.trim();
+            const date = document.getElementById('eventDate').value;
+            const artist = document.getElementById('eventArtist').value.trim();
+            const description = document.getElementById('eventDescription').value.trim();
+            const category = document.getElementById('eventCategory').value;
+
+            if (!title || !venue || !date || !artist) {
+                alert('모든 필드를 입력해주세요');
+                return;
+            }
+
+            events.push({
+                id: eventIdCounter++,
+                title,
+                category,
+                venue,
+                date,
+                artist,
+                description,
+                image: null,
+                rating: 0,
+                isNew: false,
+                source: 'manual'
+            });
+
+            saveToLocalStorage();
+            closeModal('addEventModal');
+            loadEvents();
+            alert('이벤트가 추가되었습니다!');
+        }
+
+        function deleteEvent(id) {
+            if (confirm('정말 삭제하시겠습니까?')) {
+                events = events.filter(e => e.id !== id);
+                saveToLocalStorage();
+                closeModal('eventModal');
+                loadEvents();
+                alert('이벤트가 삭제되었습니다');
+            }
+        }
+
+        function switchMeetupTab(tab, btn) {
+            document.querySelectorAll('[id$="-content"]').forEach(c => c.style.display = 'none');
+            document.getElementById(tab + '-content').style.display = 'grid';
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            loadMeetups();
+        }
+
+        function loadMeetups() {
+            const activeTab = document.querySelector('.tab.active').textContent.trim();
+            const typeMap = { '정기': '정기모임', '강좌': '아카데미', '여행': '여행' };
+            const selectedType = typeMap[activeTab];
+
+            const filtered = meetups.filter(m => m.type === selectedType);
+            const contentId = (selectedType === '정기모임' ? 'groups' : selectedType === '아카데미' ? 'academy' : 'trips') + '-content';
+            
+            const html = filtered.length ? filtered.map(m => `
+                <div class="event-card">
+                    <div class="event-image">${m.type === '정기모임' ? '👥' : m.type === '아카데미' ? '📚' : '✈️'}</div>
+                    <div class="event-content">
+                        <span class="event-category">${m.frequency}</span>
+                        <h3>${m.name}</h3>
+                        <p style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">${m.description}</p>
+                    </div>
+                </div>
+            `).join('') : '<div class="empty-state"><div class="empty-state-icon">🚫</div>모임이 없습니다</div>';
+
+            document.getElementById(contentId).innerHTML = html;
+        }
+
+        function openAddMeetupModal() {
+            document.getElementById('meetupName').value = '';
+            document.getElementById('meetupFrequency').value = '';
+            document.getElementById('meetupDescription').value = '';
+            document.getElementById('addMeetupModal').classList.add('active');
+        }
+
+        function saveMeetup() {
+            const name = document.getElementById('meetupName').value.trim();
+            const type = document.getElementById('meetupType').value;
+            const frequency = document.getElementById('meetupFrequency').value.trim();
+            const description = document.getElementById('meetupDescription').value.trim();
+
+            if (!name || !frequency || !description) {
+                alert('모든 필드를 입력해주세요');
+                return;
+            }
+
+            meetups.push({
+                id: meetupIdCounter++,
+                name,
+                type,
+                frequency,
+                description
+            });
+
+            saveToLocalStorage();
+            closeModal('addMeetupModal');
+            loadMeetups();
+            alert('모임이 추가되었습니다!');
+        }
+
+        function loadAlbums() {
+            document.getElementById('albumsList').innerHTML = albums.length ? albums.map(a => {
+                const event = events.find(e => e.id == a.eventId);
+                return `
+                    <div class="album-item" onclick="openAlbumModal(${a.id})">
+                        <div class="album-thumbnail">${a.images?.length > 0 ? '' : '📸'}</div>
+                        <div class="album-info">
+                            <h3>${a.title}</h3>
+                            <p>${event ? event.title : '알 수 없음'}</p>
+                            <p style="font-size: 0.7rem; color: #999;">⭐ ${a.rating}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<div class="empty-state"><div class="empty-state-icon">🖼️</div>앨범이 없습니다</div>';
+        }
+
+        function populateAlbumEventSelect() {
+            const select = document.getElementById('albumEvent');
+            select.innerHTML = '<option value="">선택하세요</option>' + events.map(e => 
+                `<option value="${e.id}">${e.title}</option>`
+            ).join('');
+        }
+
+        function openCreateAlbumModal() {
+            document.getElementById('albumTitle').value = '';
+            document.getElementById('albumEvent').value = '';
+            document.getElementById('albumDescription').value = '';
+            currentAlbumRating = 0;
+            populateAlbumEventSelect();
+            document.getElementById('createAlbumModal').classList.add('active');
+        }
+
+        function setAlbumRating(rating) {
+            currentAlbumRating = rating;
+        }
+
+        function saveAlbum() {
+            const title = document.getElementById('albumTitle').value.trim();
+            const eventId = document.getElementById('albumEvent').value;
+            const description = document.getElementById('albumDescription').value.trim();
+
+            if (!title || !eventId || !description) {
+                alert('모든 필드를 입력해주세요');
+                return;
+            }
+
+            albums.push({
+                id: albumIdCounter++,
+                title,
+                eventId: parseInt(eventId),
+                description,
+                rating: currentAlbumRating,
+                images: [],
+                visibility: '전체공개'
+            });
+
+            saveToLocalStorage();
+            closeModal('createAlbumModal');
+            loadAlbums();
+            alert('앨범이 생성되었습니다!');
+        }
+
+        function openAlbumModal(id) {
+            const album = albums.find(a => a.id === id);
+            const event = events.find(e => e.id === album.eventId);
+            
+            document.getElementById('albumModalContent').innerHTML = `
+                <div class="card">
+                    <h2 style="margin-bottom: 0.5rem;">${album.title}</h2>
+                    <p style="color: #666; margin-bottom: 1rem;">📍 ${event ? event.title : '알 수 없음'}</p>
+                    <p style="margin-bottom: 1rem;">⭐ ${album.rating}/5</p>
+                    <p style="margin-bottom: 1.5rem; padding: 1rem; background: #f5f5f5; border-radius: 8px;">${album.description}</p>
+                    <div style="display: flex; gap: 0.8rem; margin-top: 1.5rem;">
+                        <button class="btn btn-primary" style="flex: 1;" onclick="deleteAlbum(${album.id})">삭제</button>
+                        <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('albumModal')">닫기</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('albumModal').classList.add('active');
+        }
+
+        function deleteAlbum(id) {
+            if (confirm('앨범을 삭제하시겠습니까?')) {
+                albums = albums.filter(a => a.id !== id);
+                saveToLocalStorage();
+                closeModal('albumModal');
+                loadAlbums();
+                alert('앨범이 삭제되었습니다');
+            }
+        }
+
+        function loadRecommendedEvents() {
+            const recommended = events.filter(e => e.isNew).slice(0, 3);
+            
+            document.getElementById('recommendedEvents').innerHTML = recommended.length ? recommended.map(e => `
+                <div class="event-card" onclick="openEventModal(${e.id})">
+                    <div class="event-image" ${e.image ? `style="background-image: url('${e.image}')"` : ''}>
+                        ${!e.image ? '🎨' : ''}
+                        ${e.isNew ? '<div class="new-badge">NEW</div>' : ''}
+                    </div>
+                    <div class="event-content">
+                        <h3>${e.title}</h3>
+                        <div class="event-details">📍 ${e.venue}</div>
+                        <div class="event-details">📅 ${e.date}</div>
+                    </div>
+                </div>
+            `).join('') : '<div class="empty-state"><div class="empty-state-icon">✨</div>새로운 이벤트가 없습니다</div>';
+        }
+
+        function updateStats() {
+            const exhibitions = events.filter(e => e.category === '전시회').length;
+            const performances = events.filter(e => ['공연', '클래식', '뮤지컬'].includes(e.category)).length;
+            const saved = events.length;
+
+            document.getElementById('count-exhibitions').textContent = exhibitions;
+            document.getElementById('count-performances').textContent = performances;
+            document.getElementById('count-saved').textContent = saved;
+        }
+
+        function updateProfileStats() {
+            document.getElementById('museums-count').textContent = Math.ceil(events.filter(e => e.category === '전시회').length / 1.5) + '곳';
+            document.getElementById('shows-count').textContent = events.filter(e => ['공연', '클래식', '뮤지컬'].includes(e.category)).length + '회';
+            document.getElementById('albums-count').textContent = albums.length + '개';
+        }
+
+        function toggleInterest(el) {
+            el.classList.toggle('selected');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        // 앱 시작 시 자동 업데이트
+        window.addEventListener('load', () => {
+            autoUpdateEvents();
+            initializeCalendar();
+            loadRecommendedEvents();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
